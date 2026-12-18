@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KIBERA RISING — Ember Court Duels</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%99%9A%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <canvas id="embers"></canvas>
+    <header id="topbar">
+      <div id="game-title">KIBERA RISING<small>EMBER COURT DUELS</small></div>
+      <div id="phase-label">YOUR MOVE</div>
+      <div id="turn-counter">TURN 1</div>
+      <button class="icon-btn" id="help-btn" type="button">? HELP (H)</button>
+      <button class="icon-btn" id="mute-btn" type="button">🔊 SOUND (M)</button>
+      <button class="icon-btn" id="restart-btn" type="button">↻ RESTART (R)</button>
+    </header>
+
+    <div id="enemy-hand-wrap"><div id="enemy-hand"></div><div id="enemy-hand-count">5 cards</div></div>
+
+    <main id="table">
+      <aside class="rail" id="left-rail">
+        <section class="hero-panel enemy" id="enemy-panel">
+          <div class="hero-name">♚ THE EMBER WARDEN <span id="enemy-diff">ADEPT</span></div>
+          <div class="life-row"><span class="life-heart">♥</span><span class="life-num" id="enemy-life">30</span>
+            <div class="life-bar"><i id="enemy-life-bar"></i></div></div>
+          <div class="aether-row"><span class="aether-label">AETHER</span><span class="aether-num" id="enemy-aether-num">3/3</span><span id="enemy-aether"></span></div>
+          <div class="pile-row">
+            <div class="pile"><b id="enemy-deck">19</b>DECK</div>
+            <div class="pile"><b id="enemy-discard">0</b>DISCARD</div>
+          </div>
+        </section>
+        <div id="vs-badge">⚔ VS ⚔</div>
+        <div id="taunt">“Your move, challenger.”</div>
+        <section class="hero-panel" id="player-panel">
+          <div class="hero-name">♞ YOU — KIBERA'S CHALLENGER</div>
+          <div class="life-row"><span class="life-heart">♥</span><span class="life-num" id="player-life">30</span>
+            <div class="life-bar"><i id="player-life-bar"></i></div></div>
+          <div class="aether-row"><span class="aether-label">AETHER</span><span class="aether-num" id="player-aether-num">3/3</span><span id="player-aether"></span></div>
+          <div class="pile-row">
+            <div class="pile"><b id="player-deck">19</b>DECK</div>
+            <div class="pile"><b id="player-discard">0</b>DISCARD</div>
+          </div>
+        </section>
+      </aside>
+
+      <section id="board" aria-label="Three courts"></section>
+
+      <aside class="rail" id="right-rail">
+        <button id="end-turn" type="button">END TURN ⏎</button>
+        <section id="combo-meter"><h4>✦ SUIT COMBO</h4><div id="combo-text">Play 2 cards of one suit: +1/+1. Play 3 different suits: draw 1, heal 2.</div></section>
+        <section id="log-panel"><h4>COURT CHRONICLE</h4><div id="log"></div></section>
+      </aside>
+    </main>
+
+    <div id="hand-wrap">
+      <div id="hand"></div>
+      <div id="hand-hint">Click a card, then a court · Keys <b>1–5</b> select · <b>Q/W/E</b> court · <b>Space</b> end turn</div>
+      <div id="selected-info"></div>
+    </div>
+
+    <div id="fx-layer"></div>
+    <div class="banner" id="banner"></div>
+
+    <div class="overlay" id="title-overlay">
+      <div class="panel">
+        <div class="crest">♚</div>
+        <h1>KIBERA RISING</h1>
+        <h2>EMBER COURT DUELS</h2>
+        <p>Three courts. Four suits. One throne of embers. Out-duel the Ember Warden in a lane battler of Guards, Bursts and suit combos — first hero to fall loses the court.</p>
+        <div class="howto">
+          <div><b>1 · Spend Aether</b>Your Aether grows each turn (max 8). Click a card in hand, then click a court to play it. Max 3 cards per court.</div>
+          <div><b>2 · End Turn = Attack</b>Your cards strike their lane: they chew through enemy cards (Guard first) and overflow damage hits the Warden's Life.</div>
+          <div><b>3 · Chain Suits</b>Two cards of one suit gain +1/+1. Three different suits draw a card and heal 2. Watch the COMBO banner.</div>
+        </div>
+        <div class="difficulty-row" id="difficulty-row">
+          <button class="difficulty-btn" data-difficulty="story" type="button"><b>STORY</b><span>Gentle courtier · 26 Life · forgiving trades</span></button>
+          <button class="difficulty-btn chosen" data-difficulty="adept" type="button"><b>ADEPT</b><span>Seasoned duelist · 30 Life · blocks &amp; saves Burst</span></button>
+          <button class="difficulty-btn" data-difficulty="warden" type="button"><b>WARDEN</b><span>The Ember Warden · 34 Life · +1 Aether, ruthless</span></button>
+        </div>
+        <button class="big-btn" id="play-btn" type="button">⚔ ENTER THE COURT</button>
+        <div class="keys-line">Keys: <b>1–5</b> select card · <b>Q/W/E</b> play to court · <b>Space</b> end turn · <b>H</b> help · <b>M</b> mute · <b>R</b> restart</div>
+      </div>
+    </div>
+
+    <div class="overlay" id="help-overlay">
+      <div class="panel" id="help-panel">
+        <h1>HOW TO DUEL</h1>
+        <p>Both heroes start at 30 Life (difficulty changes the Warden's). Each turn: draw a card, Aether refills and grows by 1 (max 8), play cards into the three courts, then <b>End Turn</b> — your whole board attacks lane by lane. Damage kills enemy cards first (Guard first); leftover damage strikes the enemy hero. Then the Warden plays and attacks the same way. Reduce the Warden to 0 Life before he does it to you. An empty deck deals 2 fatigue damage per draw.</p>
+        <div class="ability-list">
+          <div><b>GUARD</b> — enemy lane damage hits this card first; Pierce cannot pass it.</div>
+          <div><b>BURST</b> — on play, deal 2 to the strongest foe in its lane (or their hero).</div>
+          <div><b>MEND</b> — on play, restore 3 Life to your hero.</div>
+          <div><b>DRAIN</b> — combat damage it deals restores that much Life.</div>
+          <div><b>SURGE</b> — on play, draw a card and gain 1 Aether this turn.</div>
+          <div><b>SHIELD</b> — absorbs the first 3 damage each combat (◆ while up).</div>
+          <div><b>PIERCE</b> — its Power hits the enemy hero directly, ignoring cards.</div>
+          <div><b>SUITS</b> — ▲ Flame · ● Tide · ✚ Thorn · ★ Star. Chain them for combos.</div>
+        </div>
+        <p style="text-align:center"><button class="big-btn" id="help-close" type="button">BACK TO THE DUEL</button></p>
+      </div>
+    </div>
+
+    <div class="overlay" id="end-overlay">
+      <div class="panel">
+        <div class="crest" id="end-crest">♚</div>
+        <h1 id="end-title">VICTORY</h1>
+        <h2 id="end-subtitle">THE EMBER COURT IS YOURS</h2>
+        <p id="end-flavor"></p>
+        <div class="stats-grid">
+          <div><b id="stat-turns">0</b><span>TURNS</span></div>
+          <div><b id="stat-damage">0</b><span>DAMAGE DEALT</span></div>
+          <div><b id="stat-combos">0</b><span>SUIT COMBOS</span></div>
+          <div><b id="stat-cards">0</b><span>CARDS PLAYED</span></div>
+        </div>
+        <button class="big-btn" id="again-btn" type="button">↻ PLAY AGAIN</button>
+        <div class="keys-line">Press <b>R</b> to restart instantly</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
